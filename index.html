@@ -79,7 +79,7 @@
           <ol class="start-steps">
             <li><strong>Choose your registration rate</strong><span>Early bird 5k or late payment 20k.</span></li>
             <li><strong>Complete the registration form</strong><span>Share your contact details and preferred training format.</span></li>
-            <li><strong>Follow the payment instructions</strong><span>The online payment route will be added in a future update.</span></li>
+            <li><strong>Pay securely online</strong><span>After submitting the form, you will be redirected to Paystack secure checkout.</span></li>
             <li><strong>Get ready to learn</strong><span>Choose WhatsApp classes, Google Meet, or recorded lessons.</span></li>
           </ol>
           <img class="start-image" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85" alt="Analytics charts on a computer screen" loading="lazy">
@@ -133,7 +133,7 @@
           </details>
           <details>
             <summary>Can I pay online through this page?</summary>
-            <p>Not yet. The payment route is planned for a future update, so this page does not collect payments.</p>
+            <p>Yes. After you submit the form, you will be redirected to Paystack secure checkout to pay the rate you selected (&#8358;5,000 early bird or &#8358;20,000 late payment). Your registration is confirmed once payment succeeds.</p>
           </details>
         </div>
       </div>
@@ -146,7 +146,7 @@
           
           <h2 id="register-title">Register for the training.</h2>
           <p>Complete your details below and choose your preferred training format and registration rate.</p>
-          <p class="form-note">Payment is not collected on this page yet. The payment route will be added in the next step.</p>
+          <p class="form-note">After submitting, you will be redirected to Paystack secure checkout to pay the rate you selected.</p>
         </div>
         <form class="registration-form" id="registration-form">
           <div class="form-grid">
@@ -191,7 +191,7 @@
             </div>
             <label class="consent"><input type="checkbox" name="contactConsent" required><span>I agree to be contacted about this training.</span></label>
             <div class="field-full">
-              <button class="button submit-button" type="submit">Continue registration <span class="button-arrow" aria-hidden="true">↗</span></button>
+              <button class="button submit-button" type="submit">Continue to payment <span class="button-arrow" aria-hidden="true">↗</span></button>
               <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
             </div>
           </div>
@@ -208,6 +208,28 @@
     const registrationForm = document.querySelector("#registration-form");
     const formStatus = document.querySelector("#form-status");
 
+    // Returning from Paystack checkout: ?reference=uedu_...
+    const paymentReference = new URLSearchParams(window.location.search).get("reference");
+    if (paymentReference) {
+      document.querySelector("#register").scrollIntoView({ behavior: "smooth" });
+      formStatus.textContent = "Confirming your payment\u2026";
+      fetch(`/api/paystack/verify?reference=${encodeURIComponent(paymentReference)}`)
+        .then((response) => response.json().catch(() => ({})))
+        .then((result) => {
+          formStatus.textContent =
+            result.status === "paid"
+              ? "Payment confirmed \u2014 thank you! Your registration is complete."
+              : result.status === "failed"
+                ? "Your payment was not completed. Please try again or contact us."
+                : "We could not confirm your payment yet. If you paid, we will confirm shortly.";
+        })
+        .catch(() => {
+          formStatus.textContent = "We could not confirm your payment yet. If you paid, we will confirm shortly.";
+        })
+        .finally(() => {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        });
+    }
     registrationForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!registrationForm.reportValidity()) return;
@@ -231,6 +253,12 @@
 
         if (!response.ok) {
           throw new Error(result.error || "We could not submit your registration. Please try again.");
+        }
+
+        if (result.paymentUrl) {
+          formStatus.textContent = "Registration received \u2014 redirecting you to secure Paystack checkout\u2026";
+          window.location.href = result.paymentUrl;
+          return;
         }
 
         registrationForm.reset();

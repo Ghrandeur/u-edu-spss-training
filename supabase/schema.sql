@@ -3,6 +3,8 @@
 -- Registrations are inserted by the /api/register serverless function
 -- using the publishable key, so Row Level Security allows INSERT for
 -- the anon role but grants no public SELECT access to personal data.
+-- Payment status is updated server-side only (webhook/verify functions
+-- use the secret service-role key, which bypasses RLS).
 
 create table if not exists public.registrations (
   id uuid primary key default gen_random_uuid(),
@@ -14,8 +16,15 @@ create table if not exists public.registrations (
   registration_rate text not null check (registration_rate in ('early-bird', 'late-payment')),
   contact_consent boolean not null,
   created_at timestamptz not null default now(),
-  payment_reference text
+  payment_reference text,
+  payment_status text not null default 'pending'
+    check (payment_status in ('pending', 'paid', 'failed', 'abandoned')),
+  amount_kobo integer,
+  paid_at timestamptz
 );
+
+create unique index if not exists registrations_payment_reference_unique
+  on public.registrations (payment_reference);
 
 alter table public.registrations enable row level security;
 

@@ -99,7 +99,6 @@ module.exports = async (req, res) => {
   }
 
   const reference = generateReference();
-  let insertedRow = null;
 
   try {
     const response = await fetch(`${supabaseUrl}/rest/v1/registrations`, {
@@ -108,7 +107,7 @@ module.exports = async (req, res) => {
         apikey: supabaseKey,
         Authorization: `Bearer ${supabaseKey}`,
         "Content-Type": "application/json",
-        Prefer: "return=representation",
+        Prefer: "return=minimal",
       },
       body: JSON.stringify({
         full_name: fullName,
@@ -132,8 +131,6 @@ module.exports = async (req, res) => {
       });
     }
 
-    const inserted = await response.json().catch(() => null);
-    insertedRow = Array.isArray(inserted) ? inserted[0] || null : inserted;
   } catch (error) {
     console.error("Supabase request failed:", error);
     return res.status(502).json({
@@ -156,7 +153,6 @@ module.exports = async (req, res) => {
           { display_name: "Training format", value: trainingFormat },
         ],
       };
-      if (insertedRow && insertedRow.id) metadata.registration_id = insertedRow.id;
 
       const transaction = await initializeTransaction({
         email,

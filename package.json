@@ -1,0 +1,12 @@
+{
+  "name": "u-edu-spss-training",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SPSS for Academic Research — Beginners' Edition registration site for U-EDU Consultancy Services.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "python3 -m http.server 8000"
+  }
+}

@@ -78,3 +78,22 @@ cannot read submitted personal data. Payment columns:
 
 Static site + serverless API functions. On Vercel, no build command or
 framework is required — deploy the project as-is.
+
+## Deploy to Netlify (same code, mirrors Vercel)
+
+Netlify Function adapters in `netlify/functions/` reuse the exact same
+handlers as Vercel via `lib/netlify-adapter.js`. `netlify.toml` publishes
+`dist/` (copies of `index.html` + `styles.css`) and rewrites `/api/*` to
+`/.netlify/functions/*`, so the page code is identical on both platforms.
+
+Set the same environment variables in Netlify (Site settings ->
+Environment variables): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+`SUPABASE_SECRET_KEY`, `PAYSTACK_SECRET_KEY`, `WHATSAPP_GROUP_URL`.
+
+Paystack sends webhooks to **one URL per mode**. Point it at the primary
+site's webhook (`https://<your-site>/api/paystack/webhook`) — the
+return-page verification works on both sites regardless.
+
+Deploy either with the Netlify CLI (`netlify deploy --build --prod`) or
+by connecting this GitHub repo in the Netlify dashboard (build settings
+come from `netlify.toml`).

@@ -1,0 +1,32 @@
+# Netlify deployment config — mirrors the Vercel deployment exactly.
+# Build copies the static page into dist/ (source files in lib/, api/ and
+# netlify/ are never published as static assets), and the serverless
+# functions reuse the same handlers as Vercel via lib/netlify-adapter.js.
+
+[build]
+  command = "mkdir -p dist && cp index.html styles.css dist/"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# /api/* routes rewrite to the Netlify functions so the page code
+# (fetch("/api/register") etc.) is identical on Netlify and Vercel.
+[[redirects]]
+  from = "/api/register"
+  to = "/.netlify/functions/register"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/paystack/webhook"
+  to = "/.netlify/functions/paystack-webhook"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/paystack/verify"
+  to = "/.netlify/functions/paystack-verify"
+  status = 200
+  force = true

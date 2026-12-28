@@ -34,34 +34,11 @@
         <p class="hero-copy">Build the confidence to work with academic data, from coding questionnaire responses to producing clear descriptive statistics.</p>
         <div class="hero-actions">
           <a class="button" href="#register">Register now <span class="button-arrow" aria-hidden="true">↗</span></a>
-          <a class="button button-outline" href="#fees">View fees</a>
         </div>
       </div>
       <span class="hero-caption">U-EDU CONSULTANCY SERVICES · SPSS TRAINING</span>
     </section>
 
-    <section class="pricing" id="fees" aria-labelledby="fees-title">
-      <div class="pricing-inner">
-        <div class="pricing-intro">
-          <p class="section-class-label" aria-hidden="true"><span>Fees</span><code></code></p>
-  
-          <h2 id="fees-title">Choose your rate.</h2>
-          <p>Select a registration option, then complete the form to proceed.</p>
-        </div>
-        <div class="price-options">
-          <article class="price-option price-option--early">
-            <p class="price-type">Early bird</p>
-            <p class="price-amount">5k</p>
-            <a class="price-link" href="#register" data-registration-rate="early-bird" aria-label="Select early bird rate, 5k">Select rate <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="price-option">
-            <p class="price-type">Late payment</p>
-            <p class="price-amount">20k</p>
-            <a class="price-link" href="#register" data-registration-rate="late-payment" aria-label="Select late payment rate, 20k">Select rate <span aria-hidden="true">↗</span></a>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <section class="why-section" aria-labelledby="why-title">
       <div class="why-inner">
@@ -230,12 +207,7 @@
   <script>
     const registrationForm = document.querySelector("#registration-form");
     const formStatus = document.querySelector("#form-status");
-    const registrationRate = document.querySelector("#registration-rate");
 
-    document.querySelectorAll("[data-registration-rate]").forEach((link) => {
-      link.addEventListener("click", () => {
-        registrationRate.value = link.dataset.registrationRate;
-      });
     });
 
     registrationForm.addEventListener("submit", async (event) => {

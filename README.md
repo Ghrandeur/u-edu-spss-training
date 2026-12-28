@@ -4,7 +4,7 @@ Registration landing page for **"SPSS for Academic Research, Beginners' edition"
 by U-EDU Consultancy Services.
 
 Training formats: WhatsApp classes · Google Meet · Recorded video lessons
-Fees: Early bird ₦5,000 · Late payment ₦20,000
+Fees: Early bird ₦5,000
 
 ## Payment flow (Paystack)
 
@@ -21,6 +21,9 @@ Fees: Early bird ₦5,000 · Late payment ₦20,000
    verified (HMAC-SHA512 over the raw body), the transaction is
    re-verified with Paystack, the amount is cross-checked against the
    registration, and the row is marked `paid` (with `paid_at`).
+6. If `WHATSAPP_GROUP_URL` is configured, the verify response includes
+   it **only after** Paystack confirms success, and the browser then
+   redirects the confirmed user to the training WhatsApp group.
 
 If Paystack is not configured, registrations are still saved and the
 visitor is told payment instructions will follow — the form never breaks.
@@ -47,6 +50,7 @@ Set these in Vercel → Project → Settings → Environment Variables.
 | `SUPABASE_SECRET_KEY` | Yes (for paid marking) | Supabase secret/service-role (`sb_secret_…`) key, used by webhook/verify to update payment status |
 | `PAYSTACK_SECRET_KEY` | Yes (for checkout) | Paystack secret key (`sk_test_…` in test mode, `sk_live_…` in live mode) |
 | `PAYSTACK_PUBLIC_KEY` | Optional | Only needed for an inline popup flow; not used by the current redirect flow |
+| `WHATSAPP_GROUP_URL` | Optional | `https://chat.whatsapp.com/...` invite link; returned by `/api/paystack/verify` only after payment confirmation, then the browser redirects there |
 
 See `.env.example`.
 

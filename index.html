@@ -77,7 +77,7 @@
         </div>
         <div class="course-start-layout">
           <ol class="start-steps">
-            <li><strong>Choose your registration rate</strong><span>Early bird 5k or late payment 20k.</span></li>
+            <li><strong>Choose your registration rate</strong><span>Early bird 5k registration.</span></li>
             <li><strong>Complete the registration form</strong><span>Share your contact details and preferred training format.</span></li>
             <li><strong>Pay securely online</strong><span>After submitting the form, you will be redirected to Paystack secure checkout.</span></li>
             <li><strong>Get ready to learn</strong><span>Choose WhatsApp classes, Google Meet, or recorded lessons.</span></li>
@@ -133,7 +133,7 @@
           </details>
           <details>
             <summary>Can I pay online through this page?</summary>
-            <p>Yes. After you submit the form, you will be redirected to Paystack secure checkout to pay the rate you selected (&#8358;5,000 early bird or &#8358;20,000 late payment). Your registration is confirmed once payment succeeds.</p>
+            <p>Yes. After you submit the form, you will be redirected to Paystack secure checkout to pay the rate you selected (&#8358;5,000 early bird registration). Your registration is confirmed once payment succeeds.</p>
           </details>
         </div>
       </div>
@@ -186,7 +186,6 @@
               <select id="registration-rate" name="registrationRate" required>
                 <option value="" selected disabled>Select a rate</option>
                 <option value="early-bird">Early bird — 5k</option>
-                <option value="late-payment">Late payment — 20k</option>
               </select>
             </div>
             <label class="consent"><input type="checkbox" name="contactConsent" required><span>I agree to be contacted about this training.</span></label>
@@ -216,6 +215,14 @@
       fetch(`/api/paystack/verify?reference=${encodeURIComponent(paymentReference)}`)
         .then((response) => response.json().catch(() => ({})))
         .then((result) => {
+          if (result.status === "paid" && result.whatsappUrl) {
+            formStatus.textContent = "Payment confirmed \u2014 thank you! Redirecting you to the training WhatsApp group\u2026";
+            setTimeout(() => {
+              window.location.href = result.whatsappUrl;
+            }, 2000);
+            return;
+          }
+
           formStatus.textContent =
             result.status === "paid"
               ? "Payment confirmed \u2014 thank you! Your registration is complete."

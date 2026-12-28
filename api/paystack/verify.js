@@ -78,6 +78,8 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       status: "paid",
       message: "Payment confirmed — thank you! Your registration is complete.",
+      // Only sent after Paystack has confirmed success server-side.
+      whatsappUrl: process.env.WHATSAPP_GROUP_URL || null,
     });
   }
 

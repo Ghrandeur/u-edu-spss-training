@@ -13,7 +13,7 @@ create table if not exists public.registrations (
   phone text not null,
   participant_type text not null,
   training_format text not null,
-  registration_rate text not null check (registration_rate in ('early-bird', 'late-payment')),
+  registration_rate text not null check (registration_rate in ('early-bird')),
   contact_consent boolean not null,
   created_at timestamptz not null default now(),
   payment_reference text,
@@ -38,7 +38,7 @@ create policy "Allow public registration inserts"
   to anon
   with check (
     contact_consent = true
-    and registration_rate in ('early-bird', 'late-payment')
+    and registration_rate in ('early-bird')
     and char_length(full_name) between 2 and 200
     and char_length(email) between 3 and 254
     and char_length(phone) between 7 and 40

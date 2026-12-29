@@ -51,11 +51,19 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
+  const contentType = String((req.headers && req.headers["content-type"]) || "").toLowerCase();
+  if (!contentType.includes("application/json")) {
+    return res.status(400).json({ error: "Invalid request format." });
+  }
+
   let payload;
   try {
     payload = await readBody(req);
   } catch {
     return res.status(400).json({ error: "Invalid request body." });
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    payload = {};
   }
 
   const fullName = cleanString(payload.fullName, 200);
@@ -90,15 +98,54 @@ module.exports = async (req, res) => {
   }
 
   const supabaseUrl = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || "";
+  // Inserts use the secret (service-role) key server-side so the anon role
+  // does not need INSERT privileges on registrations.
+  const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   if (!supabaseUrl || !supabaseKey) {
-    console.error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY environment variables.");
+    console.error("Missing SUPABASE_URL or SUPABASE_SECRET_KEY environment variables.");
     return res.status(500).json({
       error: "Registration is temporarily unavailable. Please try again later.",
     });
   }
 
   const reference = generateReference();
+
+  // Lightweight abuse throttle (fail-open on lookup errors): at most 10
+  // registrations per email per hour and 60 globally per minute.
+  async function recentRegistrationCount(query) {
+    try {
+      const resp = await fetch(`${supabaseUrl}/rest/v1/registrations?select=id&${query}`, {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          Accept: "application/json",
+        },
+      });
+      if (!resp.ok) return null;
+      const rows = await resp.json().catch(() => []);
+      return Array.isArray(rows) ? rows.length : null;
+    } catch {
+      return null;
+    }
+  }
+  const emailRecentCount = await recentRegistrationCount(
+    `email=eq.${encodeURIComponent(email)}&created_at=gte.${encodeURIComponent(
+      new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    )}&limit=11`
+  );
+  if (emailRecentCount !== null && emailRecentCount >= 10) {
+    return res.status(429).json({
+      error: "Too many registration attempts for this email. Please wait a little and try again.",
+    });
+  }
+  const globalRecentCount = await recentRegistrationCount(
+    `created_at=gte.${encodeURIComponent(new Date(Date.now() - 60 * 1000).toISOString())}&limit=61`
+  );
+  if (globalRecentCount !== null && globalRecentCount >= 60) {
+    return res.status(429).json({
+      error: "Too many registration attempts right now. Please wait a minute and try again.",
+    });
+  }
 
   try {
     const response = await fetch(`${supabaseUrl}/rest/v1/registrations`, {

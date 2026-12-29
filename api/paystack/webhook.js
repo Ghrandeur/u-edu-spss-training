@@ -70,7 +70,8 @@ module.exports = async (req, res) => {
       if (
         registration &&
         registration.amount_kobo != null &&
-        Number(transaction.amount) !== Number(registration.amount_kobo)
+        (Number(transaction.amount) !== Number(registration.amount_kobo) ||
+          (transaction.currency && transaction.currency !== "NGN"))
       ) {
         console.error(
           `Amount mismatch for ${reference}: Paystack ${transaction.amount} vs registration ${registration.amount_kobo}`
@@ -93,6 +94,11 @@ module.exports = async (req, res) => {
 
   if (event.event === "charge.failed") {
     try {
+      const existing = await getRegistrationByReference(reference).catch(() => null);
+      if (existing && existing.payment_status === "paid") {
+        // Never downgrade a confirmed payment on a later failed event/replay.
+        return res.status(200).json({ received: true });
+      }
       await markRegistrationPayment({ reference, status: "failed" });
     } catch (error) {
       console.error("Webhook failed-payment processing failed:", error.message || error);

@@ -52,7 +52,8 @@ module.exports = async (req, res) => {
     if (
       registration &&
       registration.amount_kobo != null &&
-      Number(transaction.amount) !== Number(registration.amount_kobo)
+      (Number(transaction.amount) !== Number(registration.amount_kobo) ||
+        (transaction.currency && transaction.currency !== "NGN"))
     ) {
       console.error(
         `Amount mismatch on verify for ${reference}: Paystack ${transaction.amount} vs registration ${registration.amount_kobo}`

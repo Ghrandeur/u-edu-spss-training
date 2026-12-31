@@ -261,6 +261,8 @@
     .form-status { min-height: 20px; margin: 14px 0 0; color: #395d31; font-size: 12px; line-height: 1.5; }
     .site-footer { padding: 24px 32px; color: rgb(255 255 255 / 72%); background: var(--forest-deep); font-size: 11px; }
     .footer-inner { width: min(1120px, 100%); margin-inline: auto; display: flex; justify-content: space-between; gap: 20px; }
+    .footer-enquiries { margin-top: 10px; }
+    .site-footer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
